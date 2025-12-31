@@ -13,7 +13,11 @@
 
 #ifdef TTMLIR_ENABLE_OPMODEL
 #include "ttmlir/Dialect/TTNN/Transforms/Fusing/RoPEFusingPattern.h"
+<<<<<<< HEAD
 #include "ttmlir/Dialect/TTNN/Transforms/Workarounds/Decomposition/NLPConcatHeadsDecodeInputRewritePattern.h"
+=======
+#include "ttmlir/Dialect/TTNN/Transforms/Fusing/SplitQKVFusingPatterns.h"
+>>>>>>> 4d73f9ab2 ([TTIR, TTNN] Introduce fusing patterns for SplitQKV and NLPCreateQKVHeadsDecode ops)
 #include "ttmlir/Dialect/TTNN/Validation/OpConstraintValidation.h"
 #include "ttmlir/OpModel/TTNN/SingletonDeviceContext.h"
 #endif
@@ -1254,6 +1258,11 @@ public:
       patterns.add<fusing::RoPEDecodeFusing>(&getContext());
       patterns.add<SDPAFusing>(&getContext());
       patterns.add<NLPConcatHeadsDecodeFusing>(&getContext());
+      patterns.add<fusing::SplitQueryKeyValueAndSplitHeadsFusing<MatmulOp>>(
+          &getContext());
+      patterns.add<fusing::SplitQueryKeyValueAndSplitHeadsFusing<LinearOp>>(
+          &getContext());
+      patterns.add<fusing::NLPCreateQKVHeadsDecodeFusing>(&getContext());
     }
 #endif // TTMLIR_ENABLE_OPMODEL
 
