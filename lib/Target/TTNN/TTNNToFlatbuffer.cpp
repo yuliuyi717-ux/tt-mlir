@@ -96,8 +96,14 @@ getMemoryConfigFromTensorTypeIfNeeded(FlatbufferObjectCache &cache,
 template <typename OpType>
 static ::flatbuffers::Offset<::tt::target::ttnn::MemoryConfig>
 getMemoryConfigIfNeeded(FlatbufferObjectCache &cache, OpType op, Value result) {
-  return op.getMemoryConfig()
-             ? toFlatbuffer(cache, *op.getMemoryConfig())
+  return mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+             op.getOperation())
+                 .getMemoryConfig()
+             ? toFlatbuffer(
+                   cache,
+                   *mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                        op.getOperation())
+                        .getMemoryConfig())
              : getMemoryConfigFromTensorTypeIfNeeded(cache, result);
 }
 
@@ -278,7 +284,12 @@ createOp(FlatbufferObjectCache &cache, ToMemoryConfigOp op) {
   // TODO (jnie): Disabled `cache.getOrCreate` because identical MLIR memory
   // configs may produce different flatbuffer memory configs. One-to-one mapping
   // needed.
-  auto memoryConfig = toFlatbuffer(cache, op.getMemoryConfig());
+  auto memoryConfig =
+      toFlatbuffer(cache,
+                   mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                       op.getOperation())
+                       .getMemoryConfig())
+          .value_or(0);
 
   auto output =
       cache.getOrCreateNoSharding(op.getResult(), tensorValueToFlatbuffer,
@@ -299,7 +310,8 @@ createOp(FlatbufferObjectCache &cache, ToLayoutOp op) {
   ::flatbuffers::Optional<::tt::target::DataType> dtype =
       toFlatbuffer(cache, op.getDtype());
   std::optional<::mlir::tt::ttnn::MemoryConfigAttr> memoryConfig =
-      op.getMemoryConfig();
+      mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(op.getOperation())
+          .getMemoryConfig();
 
   return ::tt::target::ttnn::CreateToLayoutOp(
       *cache.fbb, input, layout, dtype,
@@ -331,12 +343,18 @@ createOp(FlatbufferObjectCache &cache, ToDeviceOp op) {
 
                                   /*local_shape*/ std::nullopt);
 
-  if (!op.getMemoryConfig()) {
+  if (!mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+           op.getOperation())
+           .getMemoryConfig()) {
     return ::tt::target::ttnn::CreateToDeviceOp(
         *cache.fbb, input, cache.at<::tt::target::DeviceRef>(device),
         /* memoryConfig */ 0, output);
   }
-  auto memoryConfig = toFlatbuffer(cache, op.getMemoryConfig().value());
+  auto memoryConfig = toFlatbuffer(
+      cache,
+      mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(op.getOperation())
+          .getMemoryConfig()
+          .value());
 
   return ::tt::target::ttnn::CreateToDeviceOp(
       *cache.fbb, input, cache.at<::tt::target::DeviceRef>(device),
@@ -387,7 +405,12 @@ createOp(FlatbufferObjectCache &cache, EmptyOp op) {
 
   auto output = getOperandThroughDPSOps(op.getResult());
   auto device = getOperandThroughDPSOps(op.getDevice());
-  auto memoryConfig = toFlatbuffer(cache, op.getMemoryConfig());
+  auto memoryConfig =
+      toFlatbuffer(cache,
+                   mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                       op.getOperation())
+                       .getMemoryConfig())
+          .value_or(0);
 
   return ::tt::target::ttnn::CreateEmptyOp(
       *cache.fbb, cache.at<::tt::target::DeviceRef>(device),
@@ -439,7 +462,12 @@ createOp(FlatbufferObjectCache &cache, FullOp op) {
   }
   auto dtype = toFlatbuffer(cache, op.getDtype());
   auto layout = toFlatbuffer(cache, op.getLayout());
-  auto memoryConfig = toFlatbuffer(cache, op.getMemoryConfig()).value_or(0);
+  auto memoryConfig =
+      toFlatbuffer(cache,
+                   mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                       op.getOperation())
+                       .getMemoryConfig())
+          .value_or(0);
   auto output =
       cache.getOrCreateNoSharding(op.getResult(), tensorValueToFlatbuffer,
 
@@ -498,9 +526,16 @@ createNamedFullOp(FlatbufferObjectCache &cache, OpTy op) {
   flatbuffers::Offset<::tt::target::DeviceRef> device =
       op.getDevice() ? cache.at<::tt::target::DeviceRef>(op.getDevice()) : 0;
 
-  auto memoryConfig = op.getMemoryConfig().has_value()
-                          ? toFlatbuffer(cache, op.getMemoryConfig().value())
-                          : 0;
+  auto memoryConfig =
+      mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(op.getOperation())
+              .getMemoryConfig()
+              .has_value()
+          ? toFlatbuffer(
+                cache, mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                           op.getOperation())
+                           .getMemoryConfig()
+                           .value())
+          : 0;
 
   auto output =
       cache.getOrCreateNoSharding(op.getResult(), tensorValueToFlatbuffer,
@@ -640,7 +675,9 @@ createOp(FlatbufferObjectCache &cache, SparseMatmulOp op) {
   }
 
   ::flatbuffers::Offset<::tt::target::ttnn::MemoryConfig> memoryConfig = 0;
-  if (auto memConfig = op.getMemoryConfig()) {
+  if (auto memConfig = mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                           op.getOperation())
+                           .getMemoryConfig()) {
     memoryConfig = toFlatbuffer(cache, memConfig.value());
   }
 
@@ -695,9 +732,15 @@ createOp(FlatbufferObjectCache &cache, MorehCumSumOp op) {
                                             /*local_shape*/ std::nullopt);
 
   auto coreRangeSet = getTensorValueCoreRangeSet(cache, outputType);
-  auto memoryConfig = op.getMemoryConfig()
-                          ? toFlatbuffer(cache, op.getMemoryConfig().value())
-                          : 0;
+  auto memoryConfig =
+      mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(op.getOperation())
+              .getMemoryConfig()
+          ? toFlatbuffer(
+                cache, mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                           op.getOperation())
+                           .getMemoryConfig()
+                           .value())
+          : 0;
 
   return ::tt::target::ttnn::CreateMorehCumSumOp(*cache.fbb, in, output,
                                                  op.getDim(), memoryConfig);
@@ -1079,7 +1122,12 @@ createOp(FlatbufferObjectCache &cache, MeshPartitionOp op) {
       cache.getOrCreateNoSharding(op.getResult(), tensorValueToFlatbuffer,
                                   /*local_shape*/ std::nullopt);
 
-  auto memoryConfig = toFlatbuffer(cache, op.getMemoryConfig()).value_or(0);
+  auto memoryConfig =
+      toFlatbuffer(cache,
+                   mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                       op.getOperation())
+                       .getMemoryConfig())
+          .value_or(0);
   return ::tt::target::ttnn::CreateMeshPartitionOp(
       *cache.fbb, input, output, op.getDim(), op.getClusterAxis(),
       memoryConfig);
@@ -1100,7 +1148,12 @@ createOp(FlatbufferObjectCache &cache, AllGatherOp op) {
     subDeviceId = std::make_optional<uint8_t>(
         static_cast<uint8_t>(op.getSubDeviceId().value()));
   }
-  auto memoryConfig = toFlatbuffer(cache, op.getMemoryConfig()).value_or(0);
+  auto memoryConfig =
+      toFlatbuffer(cache,
+                   mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                       op.getOperation())
+                       .getMemoryConfig())
+          .value_or(0);
   auto numLinks = toFlatbuffer(cache, op.getNumLinks());
   auto topology = toFlatbuffer(cache, op.getTopology());
 
@@ -1124,7 +1177,12 @@ createOp(FlatbufferObjectCache &cache, AllReduceOp op) {
     subDeviceId = std::make_optional<uint8_t>(
         static_cast<uint8_t>(op.getSubDeviceId().value()));
   }
-  auto memoryConfig = toFlatbuffer(cache, op.getMemoryConfig()).value_or(0);
+  auto memoryConfig =
+      toFlatbuffer(cache,
+                   mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                       op.getOperation())
+                       .getMemoryConfig())
+          .value_or(0);
   auto numLinks = toFlatbuffer(cache, op.getNumLinks());
   auto topology = toFlatbuffer(cache, op.getTopology());
 
@@ -1148,7 +1206,12 @@ createOp(FlatbufferObjectCache &cache, ReduceScatterOp op) {
     subDeviceId = std::make_optional<uint8_t>(
         static_cast<uint8_t>(op.getSubDeviceId().value()));
   }
-  auto memoryConfig = toFlatbuffer(cache, op.getMemoryConfig()).value_or(0);
+  auto memoryConfig =
+      toFlatbuffer(cache,
+                   mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                       op.getOperation())
+                       .getMemoryConfig())
+          .value_or(0);
   auto numLinks = toFlatbuffer(cache, op.getNumLinks());
   auto topology = toFlatbuffer(cache, op.getTopology());
 
@@ -1178,7 +1241,9 @@ createOp(FlatbufferObjectCache &cache, AllToAllDispatchOp op) {
       op.getMetadata(), tensorValueToFlatbuffer, std::nullopt);
 
   ::flatbuffers::Offset<::tt::target::ttnn::MemoryConfig> memoryConfig = 0;
-  if (auto memConfig = op.getMemoryConfig()) {
+  if (auto memConfig = mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                           op.getOperation())
+                           .getMemoryConfig()) {
     memoryConfig = toFlatbuffer(cache, memConfig.value());
   }
 
@@ -1200,7 +1265,9 @@ createOp(FlatbufferObjectCache &cache, AllToAllCombineOp op) {
       op.getResult(), tensorValueToFlatbuffer, std::nullopt);
 
   ::flatbuffers::Offset<::tt::target::ttnn::MemoryConfig> memoryConfig = 0;
-  if (auto memConfig = op.getMemoryConfig()) {
+  if (auto memConfig = mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                           op.getOperation())
+                           .getMemoryConfig()) {
     memoryConfig = toFlatbuffer(cache, memConfig.value());
   }
 
@@ -1225,7 +1292,9 @@ createOp(FlatbufferObjectCache &cache, MoeExpertTokenRemapOp op) {
       op.getReduced(), tensorValueToFlatbuffer, std::nullopt);
 
   ::flatbuffers::Offset<::tt::target::ttnn::MemoryConfig> memoryConfig = 0;
-  if (auto memConfig = op.getMemoryConfig()) {
+  if (auto memConfig = mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                           op.getOperation())
+                           .getMemoryConfig()) {
     memoryConfig = toFlatbuffer(cache, memConfig.value());
   }
 
@@ -1357,7 +1426,13 @@ createOp(FlatbufferObjectCache &cache, BatchNormInferenceOp op) {
                                   /*local_shape*/ std::nullopt);
 
   ::flatbuffers::Offset<::tt::target::ttnn::MemoryConfig> memoryConfig =
-      op.getMemoryConfig() ? toFlatbuffer(cache, *op.getMemoryConfig()) : 0;
+      mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(op.getOperation())
+              .getMemoryConfig()
+          ? toFlatbuffer(
+                cache, *mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                            op.getOperation())
+                            .getMemoryConfig())
+          : 0;
 
   std::optional<
       ::flatbuffers::Offset<::tt::target::ttnn::DeviceComputeKernelConfig>>
@@ -1395,7 +1470,13 @@ createOp(FlatbufferObjectCache &cache, BatchNormTrainingOp op) {
                                   /*local_shape*/ std::nullopt);
 
   ::flatbuffers::Offset<::tt::target::ttnn::MemoryConfig> memoryConfig =
-      op.getMemoryConfig() ? toFlatbuffer(cache, *op.getMemoryConfig()) : 0;
+      mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(op.getOperation())
+              .getMemoryConfig()
+          ? toFlatbuffer(
+                cache, *mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                            op.getOperation())
+                            .getMemoryConfig())
+          : 0;
 
   std::optional<
       ::flatbuffers::Offset<::tt::target::ttnn::DeviceComputeKernelConfig>>
@@ -1477,7 +1558,12 @@ createOp(FlatbufferObjectCache &cache, DistributedRMSNormOp op) {
         static_cast<uint8_t>(op.getSubDeviceId().value()));
   }
 
-  auto memoryConfig = toFlatbuffer(cache, op.getMemoryConfig()).value_or(0);
+  auto memoryConfig =
+      toFlatbuffer(cache,
+                   mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                       op.getOperation())
+                       .getMemoryConfig())
+          .value_or(0);
   auto numLinks = toFlatbuffer(cache, op.getNumLinks());
   auto topology = toFlatbuffer(cache, op.getTopology());
 
@@ -1540,8 +1626,14 @@ createOp(FlatbufferObjectCache &cache, UpsampleOp op) {
 
   auto coreRangeSet = getTensorValueCoreRangeSet(cache, op.getResult());
   flatbuffers::Offset<::tt::target::ttnn::MemoryConfig> memoryConfig =
-      op.getMemoryConfig() ? toFlatbuffer(cache, op.getMemoryConfig().value())
-                           : 0;
+      mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(op.getOperation())
+              .getMemoryConfig()
+          ? toFlatbuffer(
+                cache, mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                           op.getOperation())
+                           .getMemoryConfig()
+                           .value())
+          : 0;
   flatbuffers::Offset<::tt::target::ttnn::TensorRef> output =
       cache.getOrCreateNoSharding(op.getResult(), tensorValueToFlatbuffer,
                                   /*local_shape*/ std::nullopt);
@@ -2326,9 +2418,15 @@ createReductionProdOp(FlatbufferObjectCache &cache, ReductionOp op) {
 
   ::flatbuffers::Optional<int64_t> dimArg = toFlatbuffer(cache, op.getDimArg());
 
-  auto memoryConfig = op.getMemoryConfig()
-                          ? toFlatbuffer(cache, op.getMemoryConfig().value())
-                          : 0;
+  auto memoryConfig =
+      mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(op.getOperation())
+              .getMemoryConfig()
+          ? toFlatbuffer(
+                cache, mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                           op.getOperation())
+                           .getMemoryConfig()
+                           .value())
+          : 0;
 
   return ::tt::target::ttnn::CreateReductionProdOp(
       *cache.fbb, in, output, dimArg, op.getKeepDim(), memoryConfig);
@@ -2363,7 +2461,8 @@ createConcatOp(FlatbufferObjectCache &cache, ConcatOp op) {
   int32_t dim = op.getDim();
 
   std::optional<mlir::tt::ttnn::MemoryConfigAttr> memoryConfig =
-      op.getMemoryConfig();
+      mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(op.getOperation())
+          .getMemoryConfig();
 
   return ::tt::target::ttnn::CreateConcatOpDirect(
       *cache.fbb, &ins, out, dim,
@@ -2396,7 +2495,8 @@ createEmbeddingBackwardOp(FlatbufferObjectCache &cache,
   ::flatbuffers::Optional<::tt::target::DataType> dtype =
       toFlatbuffer(cache, op.getDtype());
   std::optional<::mlir::tt::ttnn::MemoryConfigAttr> memoryConfig =
-      op.getMemoryConfig();
+      mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(op.getOperation())
+          .getMemoryConfig();
 
   auto outputType = op.getResult();
   auto out = cache.getOrCreateNoSharding(outputType, tensorValueToFlatbuffer,
@@ -2420,7 +2520,8 @@ createReshapeOp(FlatbufferObjectCache &cache, ReshapeOp op) {
                                   /*local_shape*/ std::nullopt);
 
   std::optional<mlir::tt::ttnn::MemoryConfigAttr> memoryConfig =
-      op.getMemoryConfig();
+      mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(op.getOperation())
+          .getMemoryConfig();
 
   return ::tt::target::ttnn::CreateReshapeOp(
       *cache.fbb, in, out, shape,
@@ -2437,7 +2538,12 @@ createRandOp(FlatbufferObjectCache &cache, RandOp op) {
       cache.getOrCreateNoSharding(op.getResult(), tensorValueToFlatbuffer,
 
                                   /*local_shape*/ std::nullopt);
-  auto memoryConfig = toFlatbuffer(cache, op.getMemoryConfig());
+  auto memoryConfig =
+      toFlatbuffer(cache,
+                   mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                       op.getOperation())
+                       .getMemoryConfig())
+          .value_or(0);
   float low = op.getLow().convertToFloat();
   float high = op.getHigh().convertToFloat();
   uint32_t seed = op.getSeed();
@@ -2492,9 +2598,16 @@ createPadOp(FlatbufferObjectCache &cache, PadOp op) {
       cache.getOrCreateNoSharding(op.getResult(), tensorValueToFlatbuffer,
                                   /*local_shape*/ std::nullopt);
 
-  auto memoryConfig = op.getMemoryConfig().has_value()
-                          ? toFlatbuffer(cache, op.getMemoryConfig().value())
-                          : 0;
+  auto memoryConfig =
+      mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(op.getOperation())
+              .getMemoryConfig()
+              .has_value()
+          ? toFlatbuffer(
+                cache, mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                           op.getOperation())
+                           .getMemoryConfig()
+                           .value())
+          : 0;
   return ::tt::target::ttnn::CreatePadOp(
       *cache.fbb, in, out, cache.fbb->CreateVector<uint32_t>(padding), value,
       op.getUseMulticore(), memoryConfig);
@@ -2686,7 +2799,8 @@ createRepeatInterleaveOp(FlatbufferObjectCache &cache, RepeatInterleaveOp op) {
 
                                   /*local_shape*/ std::nullopt);
   std::optional<mlir::tt::ttnn::MemoryConfigAttr> memoryConfig =
-      op.getMemoryConfig();
+      mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(op.getOperation())
+          .getMemoryConfig();
   uint32_t repeats = op.getRepeats();
   int32_t dim = op.getDim();
 
@@ -2785,7 +2899,12 @@ createOp(FlatbufferObjectCache &cache, AssignOp op) {
       getOperandThroughDPSOps(op.getInput()));
   auto output = cache.getOrCreateNoSharding(
       op.getResult(), tensorValueToFlatbuffer, /*local_shape*/ std::nullopt);
-  auto outputMemConfig = toFlatbuffer(cache, op.getMemoryConfig());
+  auto outputMemConfig =
+      toFlatbuffer(cache,
+                   mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                       op.getOperation())
+                       .getMemoryConfig())
+          .value_or(0);
 
   ::flatbuffers::Optional<::tt::target::DataType> outputDtype =
       toFlatbuffer(cache, op.getDtype());
@@ -3403,9 +3522,15 @@ createOp(FlatbufferObjectCache &cache, NLPCreateQKVHeadsDecodeOp op) {
 
                                   /*local_shape*/ std::nullopt);
 
-  auto memoryConfig = op.getMemoryConfig()
-                          ? toFlatbuffer(cache, op.getMemoryConfig().value())
-                          : 0;
+  auto memoryConfig =
+      mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(op.getOperation())
+              .getMemoryConfig()
+          ? toFlatbuffer(
+                cache, mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(
+                           op.getOperation())
+                           .getMemoryConfig()
+                           .value())
+          : 0;
 
   return ::tt::target::ttnn::CreateNLPCreateQKVHeadsDecodeOp(
       *cache.fbb, in, outQuery, outKey, outValue, numHeads, numKVHeads,
@@ -3638,7 +3763,8 @@ createOp(FlatbufferObjectCache &cache, TopKOp op) {
   bool largest = op.getLargest();
   bool sorted = op.getSorted();
   std::optional<mlir::tt::ttnn::MemoryConfigAttr> memoryConfig =
-      op.getMemoryConfig();
+      mlir::cast<mlir::tt::ttnn::TTNNMemoryConfigOpInterface>(op.getOperation())
+          .getMemoryConfig();
 
   return ::tt::target::ttnn::CreateTopKOpDirect(
       *cache.fbb, in, k, dim, largest, sorted,

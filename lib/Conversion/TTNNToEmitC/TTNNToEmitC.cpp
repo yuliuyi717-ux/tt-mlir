@@ -136,7 +136,7 @@ public:
 
     llvm::SmallVector<mlir::Attribute> args{
         emitter.emit(srcOp.getInput()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
 
     emitter.replaceOp(*this, args);
@@ -170,7 +170,7 @@ public:
     llvm::SmallVector<mlir::Attribute> args{
         emitter.emit(srcOp.getInput()),
         /*parameter=*/emitter.emit(false),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
 
     emitter.replaceOp(*this, args);
@@ -198,7 +198,7 @@ public:
 
     llvm::SmallVector<mlir::Attribute> args{
         emitter.emit(srcOp.getInput()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
         /*output=*/emitter.emit(std::nullopt),
         /*approx=*/emitter.emit(false),
     };
@@ -236,7 +236,7 @@ public:
         emitter.emit(static_cast<int>(::ttnn::operations::unary::VecMode::RC)),
         rewriter.getAttr<emitc::OpaqueAttr>(
             "::ttnn::operations::unary::Sigmoid::SigmoidMode::ACCURATE"),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
 
     emitter.replaceOp(*this, args);
@@ -270,7 +270,7 @@ public:
     llvm::SmallVector<mlir::Attribute> args{
         emitter.emit(srcOp.getInput()),
         /*parameter=*/emitter.emit(srcOp.getParameter()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
 
     emitter.replaceOp(*this, args);
@@ -303,7 +303,7 @@ public:
 
     llvm::SmallVector<mlir::Attribute> args{
         emitter.emit(srcOp.getInput()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
 
     emitter.replaceOp(*this, args);
@@ -337,7 +337,7 @@ public:
     llvm::SmallVector<mlir::Attribute> args{
         emitter.emit(srcOp.getInput()),
         /*fast_and_approximate_mode=*/emitter.emit(false),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
 
     emitter.replaceOp(*this, args);
@@ -409,8 +409,7 @@ public:
       args.push_back(emitter.emit(srcOp.getMax()));
     }
 
-    args.push_back(emitter.emit(std::nullopt) |
-                   emitter.getMemoryConfig(srcOp.getResult()));
+    args.push_back(emitter.emit(srcOp.getMemoryConfig()));
 
     emitter.replaceOp(*this, args);
 
@@ -444,7 +443,7 @@ public:
         emitter.emit(srcOp.getLhs()),
         emitter.emit(srcOp.getRhs()),
         emitter.emit(srcOp.getDtype()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
 
     emitter.replaceOp(*this, args);
@@ -481,7 +480,7 @@ public:
         emitter.emit(srcOp.getLhs()),
         emitter.emit(srcOp.getRhs()),
         emitter.emit(srcOp.getApproximate()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
 
     emitter.replaceOp(*this, args);
@@ -515,7 +514,7 @@ public:
     llvm::SmallVector<mlir::Attribute> args{
         emitter.emit(srcOp.getLhs()),
         emitter.emit(srcOp.getRhs()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
 
     emitter.replaceOp(*this, args);
@@ -566,7 +565,7 @@ public:
         emitter.emit(srcOp.getLhs()),
         emitter.emit(srcOp.getRhs()),
         emitter.emit(std::nullopt),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
 
     emitter.replaceOp(*this, args);
@@ -617,7 +616,7 @@ public:
     llvm::SmallVector<mlir::Attribute> args{
         emitter.emit(srcOp.getLhs()),
         exponentAttr,
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
 
     emitter.replaceOp(*this, args);
@@ -651,7 +650,7 @@ public:
         emitter.emit(srcOp.getFirst()),
         emitter.emit(srcOp.getSecond()),
         emitter.emit(srcOp.getThird()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
 
     emitter.replaceOp(*this, args);
@@ -685,7 +684,7 @@ public:
         emitter.emit(srcOp.getBias()),
         emitter.emit(srcOp.getTransposeA()),
         emitter.emit(srcOp.getTransposeB()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
         /*dtype=*/emitter.emit(std::nullopt),
         /*program_config=*/emitter.emit(std::nullopt),
         emitter.emit(srcOp.getActivation()),
@@ -725,7 +724,7 @@ public:
         emitter.emit(srcOp.getB()),
         emitter.emit(srcOp.getTransposeA()),
         emitter.emit(srcOp.getTransposeB()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
         /*dtype=*/emitter.emit(std::nullopt),
         /*program_config=*/emitter.emit(std::nullopt),
         emitter.emit(srcOp.getActivation()),
@@ -1157,7 +1156,7 @@ public:
     llvm::SmallVector<mlir::Attribute> args{
         emitter.emit(srcOp.getInput()),
         emitter.emit(srcOp.getDimension()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
         emitter.template emit<::ttnn::WormholeComputeKernelConfig>(
             srcOp.getComputeConfig()),
         emitter.emit(srcOp.getNumericStable()),
@@ -1266,7 +1265,7 @@ public:
         emitter.emit(srcOp.getInput()),
         emitter.template emit<::ttsl::SmallVector<int32_t>>(srcOp.getDimArg()),
         emitter.emit(srcOp.getKeepDim()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
         emitter.template emit<::ttnn::WormholeComputeKernelConfig>(
             srcOp.getComputeConfig()),
     };
@@ -1632,7 +1631,7 @@ public:
         emitter.emit(srcOp.getConv2dConfig()),
         emitter.template emit<::ttnn::WormholeComputeKernelConfig>(
             srcOp.getComputeConfig()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
         emitter.emit(srcOp.getConv2dSliceConfigAttr()),
     };
 
@@ -1686,7 +1685,7 @@ public:
             rewriter.getDenseI32ArrayAttr({1, 1, 1})), // dilation
         emitter.emit(srcOp.getPaddingMode()),
         emitter.emit(srcOp.getGroups()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
         emitter.template emit<::ttnn::WormholeComputeKernelConfig>(
             srcOp.getComputeConfig()),
     };
@@ -1737,7 +1736,7 @@ public:
         emitter.emit(srcOp.getConv2dConfig()),
         emitter.template emit<::ttnn::WormholeComputeKernelConfig>(
             srcOp.getComputeConfig()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
         emitter.emit(srcOp.getConv2dSliceConfig()),
     };
 
@@ -1846,7 +1845,7 @@ public:
         emitter.emit(srcOp.getInput()),
         emitter.emit(srcOp.getDim0()),
         emitter.emit(srcOp.getDim1()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
 
     emitter.replaceOp(*this, args);
@@ -1876,7 +1875,7 @@ public:
     llvm::SmallVector<mlir::Attribute> args{
         emitter.emit(srcOp.getInputs()),
         emitter.emit(srcOp.getDim()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
 
     emitter.replaceOp(*this, args);
@@ -2076,7 +2075,7 @@ public:
     llvm::SmallVector<mlir::Attribute> args{
         emitter.emit(srcOp.getInput()),
         emitter.emit(srcOp.getDtype()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
 
     emitter.replaceOp(*this, args);
@@ -3099,7 +3098,7 @@ public:
         rewriter.getIndexAttr(4), // Reference to beginsSpanVar
         rewriter.getIndexAttr(5), // Reference to endsSpanVar
         rewriter.getIndexAttr(6), // Reference to stepSpanVar
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
 
     // Manually create the CallOpaqueOp
@@ -3138,11 +3137,9 @@ public:
         srcOp, adaptor, rewriter);
 
     llvm::SmallVector<mlir::Attribute> args{
-        emitter.emit(srcOp.getInput()),
-        emitter.emit(srcOp.getBegins()),
-        emitter.emit(srcOp.getEnds()),
-        emitter.emit(std::nullopt),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getInput()),        emitter.emit(srcOp.getBegins()),
+        emitter.emit(srcOp.getEnds()),         emitter.emit(std::nullopt),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
 
     emitter.replaceOp(*this, args);
@@ -3169,11 +3166,9 @@ public:
         srcOp, adaptor, rewriter);
 
     llvm::SmallVector<mlir::Attribute> args{
-        emitter.emit(srcOp.getInput()),
-        emitter.emit(srcOp.getDim()),
-        emitter.emit(srcOp.getDescending()),
-        emitter.emit(srcOp.getStable()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getValues()),
+        emitter.emit(srcOp.getInput()),        emitter.emit(srcOp.getDim()),
+        emitter.emit(srcOp.getDescending()),   emitter.emit(srcOp.getStable()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
 
     emitter.replaceOp(*this, args);
@@ -3219,7 +3214,7 @@ public:
         emitter.emit(srcOp.getWeight()),
         emitter.emit(srcOp.getBias()),
         emitter.emit(/* output= */ std::nullopt),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
         emitter.template emit<::ttnn::WormholeComputeKernelConfig>(
             srcOp.getComputeConfig()),
     };
@@ -3260,7 +3255,7 @@ public:
         emitter.emit(srcOp.getWeight()),
         emitter.emit(srcOp.getBias()),
         emitter.emit(/* output= */ std::nullopt),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
         emitter.template emit<::ttnn::WormholeComputeKernelConfig>(
             srcOp.getComputeConfig()),
     };
@@ -3330,7 +3325,7 @@ public:
         emitter.emit(srcOp.getAttentionSink()),
         emitter.emit(srcOp.getScale()),
         emitter.emit(/*slidingWindowSize=*/std::nullopt),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
     // NOLINTEND(clang-analyzer-cplusplus.NewDelete)
 
@@ -3387,7 +3382,7 @@ public:
         emitter.emit(srcOp.getAttentionSink()),
         emitter.emit(srcOp.getScale()),
         emitter.emit(/*slidingWindowSize=*/std::nullopt),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
         emitter.emit(/*program_config=*/std::nullopt),
         emitter.emit(/*compute_kernel_config=*/std::nullopt),
     };
@@ -3436,7 +3431,7 @@ public:
         emitter.emit(srcOp.getIsCausal()),
         emitter.emit(srcOp.getScale()),
         emitter.emit(srcOp.getSlidingWindowSize()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
     };
     // NOLINTEND(clang-analyzer-cplusplus.NewDelete)
 
@@ -3469,7 +3464,7 @@ public:
         emitter.emit(srcOp.getWeight()),
         emitter.emit(srcOp.getBias()),
         emitter.emit(/* residual_input_tensor= */ std::nullopt),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
         emitter.emit(/* program_config= */ std::nullopt),
         emitter.template emit<::ttnn::WormholeComputeKernelConfig>(
             srcOp.getComputeConfig()),
@@ -3504,7 +3499,7 @@ public:
         emitter.emit(srcOp.getWeight()),
         emitter.emit(srcOp.getBias()),
         emitter.emit(/* residual_input_tensor= */ std::nullopt),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
         emitter.emit(/* program_config= */ std::nullopt),
     };
 
@@ -3534,7 +3529,7 @@ public:
     llvm::SmallVector<mlir::Attribute> args{
         emitter.emit(srcOp.getInput()),
         emitter.emit<::ttsl::SmallVector<int64_t>>(srcOp.getPermutation()),
-        emitter.emit(std::nullopt) | emitter.getMemoryConfig(srcOp.getResult()),
+        emitter.emit(srcOp.getMemoryConfig()),
         emitter.emit(srcOp.getPadValue()),
     };
 
